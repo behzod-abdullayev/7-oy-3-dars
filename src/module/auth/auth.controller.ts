@@ -17,15 +17,15 @@ export class AuthController {
   
   @HttpCode(200)
    @Post("verify")
-  login(@Body() verifyAuthDto: VerifyAuthDto) {
+  verify(@Body() verifyAuthDto: VerifyAuthDto) {
     return this.authService.verify(verifyAuthDto);
   }
 
-
-  //  @Post("login")
-  // login(@Body() loginAuthDto: LoginAuthDto) {
-  //   return this.authService.login(loginAuthDto);
-  // }
+  @HttpCode(200)
+   @Post("login")
+  login(@Body() loginAuthDto: LoginAuthDto) {
+    return this.authService.login(loginAuthDto);
+  }
 
   // @Get()
   // findAll() {
@@ -42,8 +42,8 @@ export class AuthController {
   //   return this.authService.update(+id, updateAuthDto);
   // }
 
-  // @Delete(':id')
-  // remove(@Param('id') id: string) {
-  //   return this.authService.remove(+id);
-  // }
+  @Delete(':id')
+  remove(@Param('id') id: string) {
+    return this.authService.remove(+id);
+  }
 }

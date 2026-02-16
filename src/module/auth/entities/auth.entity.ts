@@ -21,7 +21,7 @@ export class Auth extends BaseEntity{
   otpTime: number;
 
   @Column({default: UserRole.USER})
-  role: UserRole;
+  role:string;
 
 
 }

@@ -26,7 +26,7 @@ export class AuthService {
     });
   }
 
-  async register(createAuthDto: CreateAuthDto): Promise<Auth> {
+  async register(createAuthDto: CreateAuthDto): Promise<{message: string}> {
 try {
     const { username, email, password } = createAuthDto;
     const foundUser = await this.authRepository.findOne({ where: { email } });
@@ -34,8 +34,8 @@ try {
     if (foundUser) throw new BadRequestException("email alredy exist");
 
     const hashpassword = await bcrypt.hash(password, 10);
-    const code = Math.floor(100000 + Math.random() * 900000)
     const time = Date.now() + 120000
+    const code = Math.floor(100000 + Math.random() * 900000)
     await this.transporter.sendMail({
       from: "behzod2366@gmail.com",
       to: email,
@@ -45,7 +45,8 @@ try {
     });
 
     const user = this.authRepository.create({ username, email, password: hashpassword, otp: String(code), otpTime: time });
-    return await this.authRepository.save(user);
+    await this.authRepository.save(user);
+    return {message: "registered"}
 } catch (error) {
   throw new InternalServerErrorException(error.messaga)
 }
@@ -68,6 +69,8 @@ try {
 
         if(!otpValidation) throw new BadRequestException("wrong otp validation")
 
+          await this.authRepository.update(foundUser.id, {otp: "", otpTime: 0})
+
         const payload = {email: foundUser.email, role: foundUser.role}
         const access_token = await this.jwtService.signAsync(payload)
 
@@ -79,19 +82,31 @@ try {
       }
   }
 
-  // async login(loginAuthDto: LoginAuthDto): Promise<{ messaga: string } | { token: string }> {
-  //   const { email, password } = loginAuthDto;
-  //   const foundUser = await this.authModel.findOne({ where: { email } });
+  async login(loginAuthDto: LoginAuthDto): Promise<{ messaga: string }> {
+    const { email, password } = loginAuthDto;
+    const foundUser = await this.authRepository.findOne({ where: { email } });
 
-  //   if (!foundUser) throw new UnauthorizedException("user not found");
+    if (!foundUser) throw new UnauthorizedException("user not found");
 
-  //   const comp = await bcrypt.compare(password, foundUser.dataValues.password);
-  //   if (comp) {
-  //     return { token:await this.jwtService.signAsync({ email: foundUser.email }) };
-  //   } else {
-  //     return { messaga: "wrong password" };
-  //   }
-  // }
+    const comp = await bcrypt.compare(password, foundUser.password);
+    if (comp) {
+     const code = Math.floor(100000 + Math.random() * 900000)
+    await this.transporter.sendMail({
+      from: "behzod2366@gmail.com",
+      to: email,
+      subject: "otp",
+      text: `akkauntingizni tasdiqlashingiz uchun kod: ${code}`,
+      html: `<b>${code}<b>`,
+    });
+
+    const time = Date.now() + 120000
+
+    await this.authRepository.update(foundUser.id, {otp: String(code), otpTime: time})
+    return { messaga: "otp sent. please check your email " };
+    } else {
+      return { messaga: "wrong password" };
+    }
+  }
 
   // async findAll(): Promise<Auth[]> {
   //   return await this.authModel.findAll();
