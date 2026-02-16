@@ -1,7 +1,14 @@
 import { BaseEntity } from "src/database/base.entity";
-import { Entity } from "typeorm";
+import { Column, Entity } from "typeorm";
 
 @Entity({name: "article"})
 export class Article extends BaseEntity {
-    title: ""
+    @Column({length: 500})
+    heading: string;
+
+    @Column({type: "text", length: 20000})
+    body: string;
+
+    @Column({length: 500})
+    backgroundImage: string;
 }
